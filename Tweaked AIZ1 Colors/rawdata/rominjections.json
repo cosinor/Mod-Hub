@@ -1,0 +1,11 @@
+{
+	"aiz1_faithful_intro_palette": { "File": "AIZIntro_FaithfulPal.bin" },
+	"aiz1_faithful_main_palette": { "File": "AIZ1Main_FaithfulPal.bin" },
+	"aiz1_faithful_water_palette": { "File": "AIZWater_FaithfulPal.bin" },
+	"aiz_faithful_zone_icon": { "File": "AIZIcon_FaithfulPal.bin" },
+	
+	"aiz1_personalized_intro_palette": { "File": "AIZIntro_PersonalizedPal.bin" },
+	"aiz1_personalized_main_palette": { "File": "AIZ1Main_PersonalizedPal.bin" },
+	"aiz1_personalized_water_palette": { "File": "AIZWater_PersonalizedPal.bin" },
+	"aiz_personalized_zone_icon": { "File": "AIZIcon_PersonalizedPal.bin" }
+}

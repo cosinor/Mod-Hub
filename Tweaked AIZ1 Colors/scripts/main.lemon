@@ -1,4 +1,4 @@
-global s16 AIZ1.palettes
+global u8 AIZ1.palettes
 
 //# post-update-hook
 function void PostFrameUpdate() // AIZ palettes 
@@ -8,60 +8,35 @@ function void PostFrameUpdate() // AIZ palettes
 	System.loadExternalRawData(AIZ1.palettes == 1 ? "aiz1_personalized_water_palette" : "aiz1_faithful_water_palette", 0x0a8c9c)
 	System.loadExternalRawData(AIZ1.palettes == 1 ? "aiz_personalized_zone_icon" : "aiz_faithful_zone_icon", 0x0cb18)
 
-	if Mods.isModActive("Drown The Flower") && (Mods.isModActive("Useott's Unburnt AIZ2") && (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.willnotburn")))
-		System.loadExternalRawData("aiz1_flower_fix", 0x0a8cfa)	
+	if (Mods.isModActive("Drown The Flower") || Mods.isModActive("nabbup-the-works")) && (Mods.isModActive("Useott's Unburnt AIZ2") && (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.willnotburn")))
+		u16[0x0a8cfa] = 0x080c	
 
 	base.PostFrameUpdate()
 }
 
 function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image) // Act Select previews
 {
-	if zone == 0 && act == 0 && image != 1
+	if (zone == 0)
 	{
-		return (AIZ1.palettes == 0 ? "zone01_act1a_f" : "zone01_act1a_p")
-	}
-
-	if Mods.isModActive("Useott's Unburnt AIZ2")
-	{
-		if (zone == 0 && act == 0 && image == 1)
-		{
-			if (AIZ1.palettes == 0)
-			{
-				return ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act1b_u1_f" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act1b_u2_f" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act1b_um_f" : "zone01_act1b_uc_f")
-			}
-
-			else
-			{
-				return ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act1b_u1_p" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act1b_u2_p" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act1b_um_p" : "zone01_act1b_uc_p")
-			}
-		}
+		string pal = (AIZ1.palettes == 0 ? "f" : "p")
+		string uaiz2_preview_1b = (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act1b_u1_%s" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act1b_u2_%s" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act1b_um_%s" : "zone01_act1b_uc_%s"
 		
-		if (zone == 0 && act == 1 && ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.unburn")) == 0 || (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.unburn")) == 1 && levelselect.characters == 3 || levelselect.characters == 4)) 
+		string uaiz2_preview_2a = (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act2a_u1_%s" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act2a_u2_%s" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act2a_um_%s" : "zone01_act2a_uc_%s"
+		
+		if (act == 0 && image != 1)
+			return stringformat("zone01_act1a_%s", pal)
+	
+		if (Mods.isModActive("Useott's Unburnt AIZ2"))
 		{
-			if (AIZ1.palettes == 0)
-			{
-				if (image != 1) 
-				{
-					return ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act2a_u1_f" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act2a_u2_f" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act2a_um_f" : "zone01_act2a_uc_f")
-				}
-				
-				else if (image == 1)
-				{
-					return "zone01_act2b_u_f"
-				}
-			}
+			if (act == 0 && image == 1)
+				return stringformat(uaiz2_preview_1b, pal)
 			
-			else
+			else if (act == 1 && ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.unburn")) == 0 || (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.unburn")) == 1 && (levelselect.characters == 3 || levelselect.characters == 4))) 
 			{
 				if (image != 1) 
-				{
-					return ((System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 0) ? "zone01_act2a_u1_p" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 1) ? "zone01_act2a_u2_p" : (System.getGlobalVariableValueByName("UseottsUnburntAIZ2.background") == 2) ? "zone01_act2a_um_p" : "zone01_act2a_uc_p")
-				}
-				
-				else if (image == 1)
-				{
-					return "zone01_act2b_u_p"
-				}
+					return stringformat(uaiz2_preview_2a, pal)
+				else
+					return stringformat("zone01_act2b_u_%s", pal)
 			}
 		}
 	}

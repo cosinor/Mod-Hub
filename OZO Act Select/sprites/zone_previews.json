@@ -29,9 +29,8 @@
 	"zone09_act1a_tca": { "File": "zone09_act1a_tca.bmp" },
 	"zone09_act1b_tca": { "File": "zone09_act1b_tca.bmp" },
 	"zone09_act1a_tca_knux": { "File": "zone09_act1a_tca_knux.bmp" },
-	"zone09_act1b_tca_knux": { "File": "zone09_act1b_tca_knux.bmp" },
 	"zone09_act1a_tca_knux_tweak": { "File": "zone09_act1a_tca_knux_tweak.bmp" },
-	"zone09_act1b_tca_knux_tweak": { "File": "zone09_act1b_tca_knux_tweak.bmp" },
+	"zone09_act1b_tca_knux": { "File": "zone09_act1b_tca_knux.bmp" },
 
 	"zone12_act1a_tca": { "File": "zone12_act1a_tca.png" },
 	"zone12_act1b_tca": { "File": "zone12_act1b_tca.png" },

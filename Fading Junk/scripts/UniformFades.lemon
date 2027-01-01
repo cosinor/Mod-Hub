@@ -1,0 +1,953 @@
+/////////////////////////
+// Fades For Cutscenes //
+/////////////////////////
+
+// LBZ Transition : S3K Early Ending
+//# address-hook(0x072cc6) end(0x072cd8)
+function void fn072cc6()
+{
+	base.fn072cc6()
+	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4)
+	{
+		if (objA0.base_state == 0x06) && (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM) && (camera.position.y.u16 < 0x05c0)
+		{
+			++u16[A0 + 0x48] // timer for camera movement and fade
+			level.palettefx.timer_1 = 0x7f // "freeze" palette cycling
+		
+			palette_fade.offset = 0x00
+			palette_fade.count = 0x40
+			if ((u16[A0 + 0x48] % 0x30) == 0)
+			{
+				u32 backupA0 = A0
+				for (u8 k = 0; k < 2; ++k)
+				{
+					A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+					for (u8 i = 0; i <= palette_fade.count; ++i)
+					{
+						FadeOutColor()
+					}
+					
+					// get air related stuff too
+					if (EXTENDED_CHARACTER_PALETTES)
+					{
+						for (u8 k2 = 0; k2 < 2; ++k2)
+						{
+							A0 = (k2 == 0) ? 0x802000 : 0x802300
+							for (u8 i2 = 0; i2 < 0xc0; ++i2)
+							{
+								FadeOutColor()
+							}
+						}
+					}
+
+					globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+					globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+					globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+
+					globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, 0)
+					globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, 0)
+					globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, 0)
+				}
+				A0 = backupA0
+			}
+		}
+	}
+}
+
+Sonic/Tails Ending Fade In from Black
+//# address-hook(0x05ad16) end(0x05ad2c)
+function void fn05ad16()
+{
+	base.fn05ad16()
+	if (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+		u16[0xffffeeda] = 0x0d
+}
+
+//# address-hook(0x05ae90) end(0x05aea4)
+function void fn05ae90()
+{
+	base.fn05ae90()
+	if (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+		u16[0xffffeeda] = 0x0d
+}
+
+//# address-hook(0x056304) end(0x05641a)
+function void fn056304()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.fn056304()
+		return
+	}
+
+	D1 = 0
+	D2.u16 = camera.background.y.u16
+	fn04ef56()
+	if (_negative())
+	{
+		palette_fade.range = 0x000f		// Only first 0x10 palette entries
+		level.display_routine = 0x0e	// Changed from 0x15
+		level.scrolling_routine += 4
+		fn056324()
+	}
+	else
+	{
+		fn0563c0()
+	}
+}
+
+//# address-hook(0x056324)
+function void fn056324()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.fn056324()
+		return
+	}
+	
+	if (Mods.isModActive("Absolute Cinema") && s16(level.display_routine) == 0)
+		System.setGlobalVariableValueByName("ac.no_pause", 0)
+
+	if (level.framecounter.low & 0x01)
+	{
+		if (level.display_routine == 0x05)
+		{
+			if (allocDynamicObjectStd())
+			{
+				// Show title card for act 2
+				objA1.update_address = addressof(TitleCard.Update)
+				u8[A1 + 0x3e] = 0xff
+			}
+		}
+
+		u32 backupA0 = A0
+		FadeInPalette()
+		A0 = backupA0
+
+		--level.display_routine
+		if (s16(level.display_routine) < 0)
+		{
+			palette_fade.range = 0x401f		// Only entries 0x20...0x3f
+			level.display_routine = 0x0e 	// Changed from 0x15
+			level.scrolling_routine += 4
+
+			fn056366()
+			return
+		}
+	}
+
+	fn0563a6()
+}
+
+////////////////////////////
+// General Fade Functions //
+////////////////////////////
+
+//# address-hook(0x003b14) end(0x003b52)
+function void FadeInPalette()
+{
+	// Fading from a black screen to the target palette
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadeInPalette()
+		return
+	}
+	
+	++fj.fadein_timer
+	if (fj.fadein_timer >= 0x0f)
+		fj.fadein_timer = 0
+	
+	--global.fadein_countdown
+	if (s16(global.fadein_countdown) >= 0)
+		return
+
+	global.fadein_countdown = 1
+
+	// Go through primary (k==0) and secondary (k==1) palette
+	u8 numPalettes = (level.water_present != 0) ? 2 : 1
+	for (u8 k = 0; k < numPalettes; ++k)
+	{
+		A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+		A1 = ((k == 0) ? 0xfffffc80 : 0xfffff000) + palette_fade.offset
+		for (u8 i = 0; i <= palette_fade.count; ++i)
+		{
+			FadeInColor()
+		}
+	}
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+	{
+		for (u8 k = 0; k < numPalettes; ++k)
+		{
+			A0 = ((k == 0) ? 0x802000 : 0x802300)
+			A1 = ((k == 0) ? 0x802180 : 0x802480)
+			for (u16 i = 0; i < 0xc0; ++i)
+			{
+				FadeInColor()
+			}
+		}
+	}
+
+	globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
+	globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
+	globalComponentTintColorR = min(globalComponentTintColorR + 0x25, 0xff)
+#endif
+}
+
+//# address-hook(0x003b14) end(0x003b52)
+function void AmyMISC.FadeInPalette() // Amy Galore Plus pause menu fade in
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.AmyMISC.FadeInPalette()
+		return
+	}
+	
+	++fj.fadein_timer
+	if (fj.fadein_timer == 0x16)
+		fj.fadein_timer = 0
+		
+	--global.fadein_countdown
+	if (s16(global.fadein_countdown) >= 0)
+		return
+		
+	global.fadein_countdown = 1
+			
+	// Go through primary (k==0) and secondary (k==1) palette
+	u8 numPalettes = (level.water_present != 0) ? 2 : 1
+	for (u8 k = 0; k < numPalettes; ++k)
+	{
+		A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+		A1 = ((k == 0) ? 0x6a89fe00 : 0xfffff000) + palette_fade.offset
+		for (u8 i = 0; i <= palette_fade.count; ++i)
+		{
+			FadeInColor()
+		}
+	}
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+	{
+		for (u8 k = 0; k < numPalettes; ++k)
+		{
+			A0 = ((k == 0) ? 0x802000 : 0x802300)
+			A1 = ((k == 0) ? 0x802180 : 0x802480)
+			for (u16 i = 0; i < 0xc0; ++i)
+			{
+				FadeInColor()
+			}
+		}
+	}
+
+	globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
+	globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
+	globalComponentTintColorR = min(globalComponentTintColorR + 0x25, 0xff)
+#endif
+
+	u32 A0backup = A0
+	A0 = 0xffffb000
+	D7 = 0x6d
+	updateGameObjectLoopRenderOnly()
+	A0 = A0backup
+	
+	global.frame_state = 0x12
+	waitForNextFrame()
+	LoadRequiredSpritePatterns()
+}
+
+//# address-hook(0x003b54) end(0x003b7e)
+function void FadeInColor()
+{
+	u16 color = u16[A0]
+	u16 target = u16[A1]
+	
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadeInColor()
+		return
+	}
+	
+	if (Mods.isModActive("nabbup-the-works") && System.getGlobalVariableValueByName("TW_FADEIN_STYLE") == 2 && !(palette_fade.range == 0x401f && level.display_routine != 0))
+	{
+		// process globalComponentTint for a second
+		globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
+		globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
+		globalComponentTintColorR = min(globalComponentTintColorR + 0x25, 0xff)
+		
+		if (color != target)
+		{
+			u32 unpacked = applyGlobalComponentTint_BGR32(unpackColor(target))
+			if (target & 0x8000)
+				u16[A0] = packColorExt(unpacked)
+			else
+				u16[A0] = makeNormalPackedColor(packColorExt(unpacked))
+		}
+		A0 += 2
+		A1 += 2
+		
+		// undo it
+		globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+		globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+		globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+	
+		return
+	}
+
+	else if (color != target)
+	{
+		if (Mods.isModActive("nabbup-the-works") && System.getGlobalVariableValueByName("TW_FADEIN_STYLE") == 1)
+		{
+			u8 workingFade = -fj.fadein_timer + 14
+		
+			u8 targB = (target & 0x0e00) >> 8
+			u8 targG = (target & 0x00e0) >> 4
+			u8 targR = target & 0x000e
+		
+			if (target & 0x8000)
+			{
+				targB = (target & 0x7c00) >> 10
+				targG = (target & 0x03e0) >> 5
+				targR = target & 0x001f
+				workingFade *= 2
+			}
+
+			if (target & 0x8000)
+			{
+				color = makeExtendedPackedColor(color)
+				if (workingFade < targB)
+					color += min((target & 0x7c00) - (color & 0x7c00), 0x1000)
+				if (workingFade < targG)
+					color += min((target & 0x03e0) - (color & 0x03e0), 0x0080)
+				if (workingFade < targR)
+					color += min((target & 0x001f) - (color & 0x001f), 0x0004)
+			}
+			
+			else
+			{
+				color = makeNormalPackedColor(color)
+				if (workingFade < targB)
+					color += 0x0200
+				if (workingFade < targG)
+					color += 0x0020
+				if (workingFade < targR)
+					color += 0x0002
+			}
+		}	
+			
+		else
+		{
+			if (target & 0x8000)
+			{
+				color = makeExtendedPackedColor(color)
+				if ((color & 0x7c00) < (target & 0x7c00))
+					color += min((target & 0x7c00) - (color & 0x7c00), 0x1000)
+				if ((color & 0x03e0) < (target & 0x03e0))
+					color += min((target & 0x03e0) - (color & 0x03e0), 0x0080)
+				if ((color & 0x001f) < (target & 0x001f))
+					color += min((target & 0x001f) - (color & 0x001f), 0x0004)
+			}
+			
+			else
+			{
+				if (color & 0x0e00) < (target & 0x0e00)
+					color += 0x0200
+				if (color & 0x00e0) < (target & 0x00e0)
+					color += 0x0020
+				if (color & 0x000e) < (target & 0x000e)
+					color += 0x0002
+			}
+		}
+
+		u16[A0] = color
+	}
+	
+	A0 += 2
+	A1 += 2
+}
+
+function u16 TW.fakeOriginalTint_DataSel(u16 target)
+{
+	// FadeInColor but special
+	u16 color = 0
+	
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+		return base.TW.fakeOriginalTint_DataSel(target)
+	
+	s8 timer = (global.framecounter.low - 0x03) / 2
+	
+	if (D4.s16 <= 0)
+		return target
+	
+	while (timer > 0)
+	{
+		if (color == target)
+			break
+		timer--
+		if (target & 0x8000)
+		{
+			color = makeExtendedPackedColor(color)
+		
+			if ((color & 0x7c00) < (target & 0x7c00))
+				color += min((target & 0x7c00) - (color & 0x7c00), 0x1000)
+			if ((color & 0x03e0) < (target & 0x03e0))
+				color += min((target & 0x03e0) - (color & 0x03e0), 0x0080)
+			if ((color & 0x001f) < (target & 0x001f))
+				color += min((target & 0x001f) - (color & 0x001f), 0x0004)
+		}
+		
+		else
+		{
+			color = makeNormalPackedColor(color)
+			
+			if (color & 0x0e00) < (target & 0x0e00)
+				color += 0x0200
+			if (color & 0x00e0) < (target & 0x00e0)
+				color += 0x0020
+			if (color & 0x000e) < (target & 0x000e)
+				color += 0x0002
+		}
+	}
+
+	return color
+}
+
+function u16 TW.fakeNewTint_DataSel(u16 target)
+{
+	// FadeInColor but specialer
+	u16 color = 0
+	
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+		return base.TW.fakeNewTint_DataSel(target)
+
+	s8 timer = (D4.u16 - 1)	
+
+	if (D4.s16 <= 0)
+		return target
+		
+	if (fj.fadein_timer == 0)
+		return target
+
+	u8 targR = (target & 0x000e)
+	u8 targG = (target & 0x00e0) >> 4
+	u8 targB = (target & 0x0e00) >> 8
+
+	if (target & 0x8000)
+	{
+		// accounting for extended colors
+		targR = target & 0x001f
+		targG = (target & 0x03e0) >> 5
+		targB = (target & 0x7c00) >> 10
+	}
+
+	while (timer < 0x0e)
+	{
+		if (target & 0x8000)
+		{
+			if (color == target)
+				break
+			timer += 2
+			color = makeExtendedPackedColor(color)
+						
+			if ((timer * 2) <= targB)
+				color += min((target & 0x7c00) - (color & 0x7c00), 0x1000)
+			if ((timer * 2) <= targG)
+				color += min((target & 0x03e0) - (color & 0x03e0), 0x0080)
+			if ((timer * 2) <= targR)
+				color += min((target & 0x001f) - (color & 0x001f), 0x0004)
+		}
+		
+		else
+		{
+			if (color == target)
+				break
+			timer += 2
+			color = makeNormalPackedColor(color)
+
+			if (timer <= targB)
+				color += 0x0200
+			if (timer <= targG)
+				color += 0x0020
+			if (timer <= targR)
+				color += 0x0002
+		}
+	}
+	return color
+}
+
+//# address-hook(0x003c04) end(0x003c30)
+function void FadeOutPalette()
+{
+	fj.fadein_timer = 0
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadeOutPalette()
+		return
+	}
+
+	--global.fadein_countdown
+	if (s16(global.fadein_countdown) >= 0)
+		return
+
+	global.fadein_countdown = 1
+
+	// Go through primary (k==0) and secondary (k==1) palette
+	for (u8 k = 0; k < 2; ++k)
+	{
+		A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+		for (u8 i = 0; i <= palette_fade.count; ++i)
+		{
+			FadeOutColor()
+		}
+	}
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+	{
+		for (u8 k = 0; k < 2; ++k)
+		{
+			A0 = (k == 0) ? 0x802000 : 0x802300
+			for (u8 i = 0; i < 0xc0; ++i)
+			{
+				FadeOutColor()
+			}
+		}
+	}
+
+	globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+	globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+	globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+
+	globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, 0)
+	globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, 0)
+	globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, 0)
+#endif
+}
+
+//# address-hook(0x003c32) end(0x003c60)
+function void FadeOutColor()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadeOutColor()
+		return
+	}
+
+	u16 color = u16[A0]
+#if STANDALONE
+	color = makeNormalPackedColor(color)
+#endif
+	if (color != 0)
+	{
+		if (color & 0x000e)
+			color -= 0x0002
+		if (color & 0x00e0)
+			color -= 0x0020
+		if (color & 0x0e00)
+			color -= 0x0200
+
+		u16[A0] = color
+	}
+	A0 += 2
+}
+
+//# address-hook(0x003d50) end(0x003d7c)
+function void FadePaletteToWhite()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadePaletteToWhite()
+		return
+	}
+
+	--global.fadein_countdown
+	if (s16(global.fadein_countdown) >= 0)
+		return
+
+	global.fadein_countdown = 1
+
+	// Go through primary (k==0) and secondary (k==1) palette
+	for (u8 k = 0; k < 2; ++k)
+	{
+		A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+		for (u8 i = 0; i <= palette_fade.count; ++i)
+		{
+			FadeColorToWhite()
+		}
+	}
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+	{
+		for (u8 k = 0; k < 2; ++k)
+		{
+			A0 = ((k == 0) ? 0x802000 : 0x802300)
+			A1 = ((k == 0) ? 0x802180 : 0x802480)
+			for (u16 i = 0; i < 0xc0; ++i)
+			{
+				FadeColorToWhite()
+			}
+		}
+	}
+
+	globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+	globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+	globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+
+	globalComponentAddedColorR = min(globalComponentAddedColorR + 0x25, 0xff)
+	globalComponentAddedColorG = min(globalComponentAddedColorG + 0x25, 0xff)
+	globalComponentAddedColorB = min(globalComponentAddedColorB + 0x25, 0xff)
+#endif
+}
+
+//# address-hook(0x003d7e) end(0x003dbc)
+function void FadeColorToWhite()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.FadeColorToWhite()
+		return
+	}
+
+	u16 color = u16[A0]
+#if STANDALONE
+	color = makeNormalPackedColor(color)
+#endif
+	if (color != 0x0eee)
+	{
+		if ((color & 0x000e) != 0x000e)
+			color += 0x0002
+		if ((color & 0x00e0) != 0x00e0)
+			color += 0x0020
+		if ((color & 0x0e00) != 0x0e00)
+			color += 0x0200
+
+		u16[A0] = color
+	}
+	A0 += 2
+}
+
+///////////////////
+// Misc. Changes //
+///////////////////
+
+//# address-hook(0x005fb2) end(0x0067b4)
+function void GameMode.MainGame()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.GameMode.MainGame()
+		return
+	}
+
+@005fb2:
+#if STANDALONE
+	if (global.in_extra_stage == 0 && checkpoint.number == 0)
+	{
+		Standalone.onLevelStart()
+	}
+#endif
+
+	initializeMainGame()
+
+	if (competition_mode.active == 0)
+	{
+		// For any normal zone, except for AIZ 1 startup (for all characters):
+		// Start loading patterns
+		if (global.zone < 0x0e && (global.zone_act != 0x0000 || checkpoint.number != 0))
+		{
+			StartLoadingPatternsForZone()
+		}
+
+		SetPaletteFadedOut(0x202f)		// Only palette entries 0x10...0x3f
+
+		global.fade_timer = (global.zone_act == 0x0d01 || global.zone_act == 0x1701) ? 0x16 : 0x0f // changed from the constant 0x16
+		u16[0xffffb250 + 0x2e] = 0x16
+		control.pad1 = 0x7f00		// ~CONTROL_START, 0
+		control.pad2 = 0x7f00		// ~CONTROL_START, 0
+		checkpoint.number &= 0x7f
+		global.game_mode &= ~0x80
+
+		// Here comes the main game loop!
+		#if !STANDALONE
+		{
+			// We prefer to do a jump to asm here instead of executing the main loop in lemon script
+			jump 0x00650c
+		}
+		#endif
+
+		while (true)
+		{
+			UpdateGamePause()
+		@EntryPoint_GamePaused:
+
+			global.frame_state = 0x08
+			Kosinski.ProcessDecompressionQueue()
+
+			// End point for a single frame
+			//  -> Right here we place the entry point for the standalone version
+			waitForNextFrame()
+		@EntryPoint:
+
+			++level.framecounter
+
+		#if STANDALONE
+			// Try to process as much Kosinski decompression as possible
+			//  -> It's important to do this at the beginning of a frame, not at the end (like with the "Kosinski.ProcessModules()"),
+			//     otherwise Egg Robo sprites will get loaded too early in (at least) MHZ 2 and in MGZ 2 S/T boss with Knuckles
+			while (kosinski.queue_size + kosinski.waiting_modules > 0)
+			{
+				Kosinski.ProcessDecompressionQueue()
+				Kosinski.ProcessModules()
+			}
+		#endif
+
+			UpdateRollingDemo()
+			UpdatePaletteEffects()
+			UpdateSpecialScrolling()
+
+			DynamicObjectsLoading()
+			UpdateGameObjects()
+
+			if (level.restart)
+			{
+				jump @005fb2
+			}
+
+			UpdateCamera()
+			UpdateLevelDisplay()
+			UpdateWater()
+			UpdateListOfRingsAround()
+
+			if (global.zone == 0x09)
+			{
+				// Lava Reef Zone
+				fn01cacc()
+			}
+
+			LevelTilesAnimation()
+			LoadRequiredSpritePatterns()
+
+			Kosinski.ProcessModules()
+
+			UpdateOscillatingNumbers()
+			UpdateGlobalRingAnimation()
+			RenderSprites()
+
+			if (global.zone == 0x15)
+			{
+				// Slot Machine bonus stage
+				BonusSM.RenderRotatingMaze()
+				BonusSM.UpdateSlotMachine()
+			}
+
+			// When game mode changed, get out of here
+			if (global.game_mode != 0x08 && global.game_mode != 0x0c)
+				return
+
+			if (global.game_mode == 0x08)
+			{
+				// Handling for rolling demo
+				if (level.restart || global.demo_countdown == 0)
+					break
+			}
+		}
+	}
+	else
+	{
+		// Competition mode
+		u16[0xffffff7e] = 0
+		if (debug_mode.unlocked && u8[0xffffff7c] == 0xa0)
+		{
+			u16[0xffffff7e] = levelselect.soundtest << 8
+		}
+
+		SetPaletteFadedOut(0x003f)
+		global.fade_timer = 0x0f // changed from 0x16
+		u16[0xffffff7c] = 0
+		global.game_mode &= ~0x80
+
+		while (true)
+		{
+		// 0x006678:
+			UpdateGamePause()
+
+			global.frame_state = 0x08
+			Kosinski.ProcessDecompressionQueue()
+			waitForNextFrame()
+
+		@EntryPointCompetition:
+			++level.framecounter
+
+			u16 counter = 4
+			while (true)
+			{
+				UpdateRollingDemo()
+				UpdateGameObjects()
+				UpdateCamera()
+
+				--counter
+				if (counter == 0)
+					break
+
+				bool carry = (u32(u16[0xffffff7c]) + u16[0xffffff7e]) >= 0x10000
+				u16[0xffffff7c] += u16[0xffffff7e]
+				if (!carry)
+				{
+					--counter
+					if (counter == 0)
+						break
+				}
+
+			#if STANDALONE
+				// Run the loop only once per frame, and only to this point
+				//  -> The rest (in else-part) won't get executed on standalone
+				break
+
+			#else
+
+				UpdateGamePause()
+
+				u16[0xa11100] = 0x0100
+				UpdateControllers()
+				u16[0xa11100] = 0
+
+				u16[0xfffffb00] = 0
+				u32[0xfffffbfc] = 0xfffffb00
+
+				for (A5 = 0xffffac00; A5 < 0xffffb000; A5 += 0x80)
+				{
+					u16[A5] = 0
+				}
+			#endif
+			}
+
+			if (level.restart != 0)
+			{
+				jump @005fb2
+			}
+
+			UpdateLevelDisplay()
+			LevelTilesAnimation()
+			RenderSprites()
+			UpdatePaletteEffects()
+			LoadRequiredSpritePatterns()
+			Kosinski.ProcessModules()
+
+			// When game mode changed, get out of here
+			if (global.game_mode != 0x08 && global.game_mode != 0x0c)
+				return
+
+			if (global.game_mode == 0x08)
+			{
+				// Handling for rolling demo
+				if (level.restart || global.demo_countdown == 0)
+					break
+			}
+		}
+	}
+
+	// The following is shared code for both cases (starting from 0x0065e0 and 0x00675c)
+	if (global.game_mode == 0x08)
+	{
+		global.game_mode = 0
+		return
+	}
+
+	// The rest here looks like it's dead code
+	assert(false, "Entered what is supposed to be dead code")
+
+	global.demo_countdown = 60
+	palette_fade.range = 0x003f
+	global.fadeout_countdown = 0
+
+	while (global.demo_countdown != 0)
+	{
+		global.frame_state = 0x08
+		waitForNextFrame()
+
+		UpdateRollingDemo()
+		UpdateGameObjects()
+		UpdateCamera()
+		UpdateLevelDisplay()
+		RenderSprites()
+		DynamicObjectsLoading()
+		Kosinski.ProcessModules()
+
+		--global.fadeout_countdown
+		if (s16(global.fadeout_countdown) < 0)
+		{
+			global.fadeout_countdown = 2
+			FadeOutPalette()
+		}
+	}
+}
+
+//# address-hook(0x003af0) end(0x003b12)
+function void Menu.FadeInAfterInit()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.Menu.FadeInAfterInit()
+		return
+	}
+
+	u8 lastGameMode = global.game_mode
+
+	SetPaletteFadedOut(0x003f)
+	D4.u16 = 0x0e // changed from 0x15
+	while (D4.s16 >= 0)
+	{
+		global.frame_state = 0x12
+		waitForNextFrame()
+
+		FadeInPalette()
+		LoadRequiredSpritePatterns()
+		--D4.s16
+
+	#if STANDALONE
+		// SEGA logo
+		if (global.game_mode == 0x04)
+		{
+			Renderer.resetSprites()
+			Renderer.drawCustomSprite("original_game_by", getScreenWidth() / 2 - 85, 60, 0x00, 0, 0x2000, 0, u16(u8[0xfffffc01] & 0x0e) * 96 / 0x0e)
+		}
+
+		// Data Select
+		if (global.game_mode == 0x4c || lastGameMode == 0x4c)
+		{
+			// Draw our own widescreen version of the background
+			//  -> For this to work, we need to update the sprites as well
+			u16 backupD4 = D4.u16
+			UpdateGameObjects()
+			RenderSprites()
+
+			// Update scroll offset (if the player scrolls during fade-in already)
+			u16[0xffffe002] = -camera.foreground.x.u16
+
+			DataSelect.drawCustomPlanes()
+			D4.u16 = backupD4
+		}
+	#endif
+	}
+}
+
+#if STANDALONE
+function void Menu.fadeInImmediatelyAfterInit()
+{
+	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	{
+		base.Menu.fadeInImmediatelyAfterInit()
+		return
+	}
+
+	SetPaletteFadedOut(0x003f)
+	D4.u16 = 0x0e
+	while (D4.s16 >= 0)
+	{
+		FadeInPalette()
+		LoadRequiredSpritePatterns()
+		--D4.s16
+	}
+}
+#endif

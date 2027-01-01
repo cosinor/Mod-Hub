@@ -3,19 +3,19 @@
 	{
 		"Name": "New Battery Blues",
 		"UniqueID": "new-battery-blues",
-		"Author": "co$in0r, papertriangle",
+		"Author": "co$in0r",
 		"Description": "Choose the blue hue best for a flying battleship!",
-		"ModVersion": "3.3.8",
+		"ModVersion": "3.4"
 	},
 
 	"OtherMods":
 	{
-		"time-consistent-adventure":
+		"Customizable Save Portraits":
 		{
 			"Priority" : "Lower"
 		},
-
-		"useott-s-original-zone-order":
+		
+		"time-consistent-adventure":
 		{
 			"Priority" : "Lower"
 		},

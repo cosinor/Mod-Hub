@@ -1,0 +1,87 @@
+{
+	"Metadata":
+	{
+		"Name": "Fading Junk",
+		"UniqueID": "fading-junk",
+		"Author": "co$in0r",
+		"Description": "Allows you to swap between seperate-channel or uniform-channel color fading.",
+		"ModVersion": "1.0",
+	},
+
+	"Settings":
+	{
+		"List":
+		[	
+			{
+				"InternalName": "fj.style",
+				"DisplayName": "Fade Style",
+				"Variable": "fj.style",	
+				"DefaultValue": "3",
+				"Options":
+				{
+					"0": "Vaniila",
+					"1": "Swapped",
+					"2": "All Split",
+					"3": "All Uniform"
+				}
+			},
+			
+			{
+				"InternalName": "fj.bspin_splitflash",
+				"DisplayName": "Bowling Spin Flashing",
+				"Variable": "fj.bspin_splitflash",
+				"DefaultValue": "1",
+				"Options":
+				{
+					"0": "Boss & Floor (Vanilla)",
+					"1": "Only Boss"
+				}
+			},
+			
+			{
+				"InternalName": "fj.mhz2_fade",
+				"DisplayName": "Origins MHZ2 Boss Intro",
+				"Variable": "fj.mhz2_fade",
+				"DefaultValue": "1",
+				"Options":
+				{
+					"0": "Disabled",
+					"1": "Enabled"
+				}
+			}
+		]
+	},
+
+	"OtherMods":
+	{
+		"mrgrassman14-misc-fixes-and-tweaks":
+		{
+			"Priority" : "Lower"
+		},
+		
+		"nabbup-the-works":
+		{
+			"Priority" : "Lower"
+		},
+		
+		"AmyGalorePlus":
+		{
+			"Priority" : "Lower"
+		},
+		
+		"amberchromatic-s3k-early-ending":
+		{
+			"Priority" : "Lower"
+		},
+		
+		"Eggman's Revenge":
+		{
+			"Priority" : "Lower"
+		},
+		
+		"november-seasons":
+		{
+			"Priority" : "Higher"
+		}
+	}
+}

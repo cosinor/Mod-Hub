@@ -5,25 +5,7 @@
 		"UniqueID": "november-seasons",
 		"Author": "co$in0r",
 		"Description": "Tweaked ports of several zone and enemy palettes from the 1103 Sonic 3 prototype, with some options for your own preference.",
-		"ModVersion": "25/10/26"
-	},
-
-	"OtherMods":
-	{
-		"time-consistent-adventure":
-		{
-			"Priority" : "Higher"
-		},
-
-		"useott-s-original-zone-order":
-		{
-			"Priority" : "Higher"
-		},
-
-		"uozo-palettes":
-		{
-			"Priority" : "Higher"
-		}
+		"ModVersion": "12/25/26"
 	},
 
 	"Settings":
@@ -149,20 +131,21 @@
 
 			{
 				"InternalName": "nvs.lrz_hpz",
-				"DisplayName": "1103 LRZ & HPZ Palettes",
+				"DisplayName": "LRZ & HPZ Palettes",
 				"Variable": "nvs.lrz_hpz",
 				"Category": "LRZ & HPZ Settings",
 				"DefaultValue": "1",
 				"Options":
 				{
 					"0": "Disabled",
-					"1": "Enabled",
+					"1": "1103 Leftover",
+					"2": "1222 Leftover",
 				}
 			},
 
 			{
 				"InternalName": "nvs.lrz_bnk",
-				"DisplayName": "Leftover LRZ1 Badnik Palette",
+				"DisplayName": "Pre-1103 LRZ1 Badnik Palette",
 				"Variable": "nvs.lrz_bnk",
 				"Category": "LRZ & HPZ Settings",
 				"DefaultValue": "0",
@@ -174,8 +157,21 @@
 			},
 			
 			{
+				"InternalName": "nvs.em_pal",
+				"DisplayName": "1103 HPZ 7th Emerald Palette",
+				"Variable": "nvs.em_pal",
+				"Category": "LRZ & HPZ Settings",
+				"DefaultValue": "0",
+				"Options":
+				{
+					"0": "HPZ Palette",
+					"1": "Cyan Palette"
+				}
+			},
+			
+			{
 				"InternalName": "nvs.em_line",
-				"DisplayName": "Super Emerald Palette Line",
+				"DisplayName": "1103 HPZ 7th Emerald Line",
 				"Variable": "nvs.em_line",
 				"Category": "LRZ & HPZ Settings",
 				"DefaultValue": "1",

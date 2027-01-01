@@ -1,0 +1,9 @@
+{
+	"bspin_base_0": { "File": "bspin.png", "Rect": "0,1,62,56" },
+	"bspin_base_1": { "File": "bspin.png", "Rect": "0,1,62,56" },
+	"bspin_base_2": { "File": "bspin.png", "Rect": "69,1,62,62" },
+	"bspin_base_3": { "File": "bspin.png", "Rect": "138,1,62,68" },
+	"bspin_base_4": { "File": "bspin.png", "Rect": "0,81,62,74" },
+	"bspin_base_5": { "File": "bspin.png", "Rect": "69,81,62,80" },
+	"bspin_base_6": { "File": "bspin.png", "Rect": "138,81,62,86" }
+}

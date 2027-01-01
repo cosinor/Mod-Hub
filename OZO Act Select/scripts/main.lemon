@@ -14,7 +14,6 @@ function u16 ActSelect.TranslateZoneAct(u8 zoneNumber, u8 act)
 		{
 			if (zoneNumber == 4)
 				return 0x0401
-			
 			zoneNumber -= 1
 		}
 
@@ -22,7 +21,6 @@ function u16 ActSelect.TranslateZoneAct(u8 zoneNumber, u8 act)
 		{
 			if (zoneNumber == 4)
 				return (act == 0 ? 0x0400 : 0x0401)
-		
 			zoneNumber -= 1
 		}
 	}
@@ -45,7 +43,6 @@ function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 				{
 					if (levelselect.characters == 3 || levelselect.characters == 4) && (System.getGlobalVariableValueByName("tca.knux_fbz"))
 						return stringformat("zone08_act2%s", (image % 2 == 0) ? "a" : "b")
-		
 					else
 					{
 						if (image == 1) 
@@ -93,7 +90,7 @@ function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 			else if (zone == 7)
 				return stringformat("zone07_act1%s", (image % 2 == 0) ? "a" : "b")
 
-			else if (System.getGlobalVariableValueByName("tca.soz") && (zone == 8))
+			else if (zone == 8 && System.getGlobalVariableValueByName("tca.soz"))
 				return stringformat("zone09_act2%s", (image % 2 == 0) ? "a" : "b")
 			
 			else if (zone == 11 && act == 0 && System.getGlobalVariableValueByName("tca.ssz_sonic"))
@@ -108,7 +105,7 @@ function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 
 		else
 		{
-			if (System.getGlobalVariableValueByName("tca.mgz") && (zone == 2) && (act == 1))
+			if (System.getGlobalVariableValueByName("tca.mgz") && (zone == 2 && act == 1))
 				return stringformat((Mods.isModActive("dusk-mgz-fix") ? "zone03_act2%s_tca_fix" : "zone03_act2%s_tca"), (image % 2 == 0) ? "a" : "b")	
 
 			if (zone == 4)
@@ -194,7 +191,12 @@ function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 				if (act == 0)
 				{
 					if (levelselect.characters == 3 || levelselect.characters == 4) && !System.getGlobalVariableValueByName("tca.knux_fbz")
-						return stringformat((System.getGlobalVariableValueByName("tca.soz_bg") ? "zone09_act1%s_tca_knux_tweak" : "zone09_act1%s_tca_knux"), (image % 2 == 0) ? "a" : "b")
+					{	
+						if (image != 1)
+							return (System.getGlobalVariableValueByName("tca.soz_bg") ? "zone09_act1a_tca_knux_tweak" : "zone09_act1a_tca_knux")
+						else
+							return "zone09_act1b_tca_knux"
+					}
 					
 					else
 						return stringformat("zone09_act1%s_tca", (image % 2 == 0) ? "a" : "b")
@@ -269,7 +271,6 @@ function string ActSelect.GetZonePreviewKey(u8 zone, u8 act, u8 image)
 			if (zone == 7)
 				return stringformat("zone08_act2%s_lego1103", (image % 2 == 0) ? "a" : "b")
 		}
-		
 		else
 		{
 			if (zone == 7)

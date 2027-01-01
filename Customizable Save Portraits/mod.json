@@ -5,7 +5,60 @@
 		"UniqueID": "co$in0r-portrait-customizer",
 		"Author": "co$in0r",
 		"Description": "This mod is about 5-6 years late.",
-		"ModVersion": "26/10/26"
+		"ModVersion": "12/26/26"
+	},
+	
+	"OtherMods":
+	{
+		"nabbup-the-works":
+		{
+			"Priority": "Higher"
+		},
+		
+		"maj-nabbup-spritefixes":
+		{
+			"Priority": "Higher"
+		},
+		
+		"time-consistent-adventure":
+		{
+			"Priority": "Higher"
+		},
+		
+		"november-seasons":
+		{
+			"Priority": "Higher"
+		},
+		
+		"extra-character-framework":
+		{
+			"Priority": "Lower"
+		},
+		
+		"AmyGalorePlus":
+		{
+			"Priority": "Lower"
+		},
+		
+		"AmyGaloreMisc":
+		{
+			"Priority": "Lower"
+		},
+		
+		"MetalMadnessMISC":
+		{
+			"Priority": "Lower"
+		},
+		
+		"extra-character-slots-unlimited":
+		{
+			"Priority": "Lower"
+		},
+		
+		"Original zone order":
+		{
+			"Priority": "Lower"
+		}
 	},
 	
 	"Settings":
@@ -17,15 +70,16 @@
 				"DisplayName": "Custom Palette Line",
 				"Variable": "spc.pal_line",
 				"Category": "General",
-				"DefaultValue": "6",
+				"DefaultValue": "0",
 				"Options":
 				{
-					"1": "10",
-					"2": "11",
-					"3": "12",
-					"4": "13",
-					"5": "14",
-					"6": "15",
+					"0": "Line 3",
+					"1": "Line 10",
+					"2": "Line 11",
+					"3": "Line 12",
+					"4": "Line 13",
+					"5": "Line 14",
+					"6": "Line 15",
 				}
 			},
 			

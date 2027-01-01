@@ -3,9 +3,9 @@
 	{
 		"Name": "OZO Act Select",
 		"UniqueID": "ozo-act-select",
-		"Author": "co$inor",
+		"Author": "co$in0r",
 		"Description": "Changes the Act Select's zone order to put Flying Battery at Zone 5 when using Original Zone Order type mods.",
-		"ModVersion": "7/21/26",
+		"ModVersion": "12/25/26"
 	},
 
 	"OtherMods":

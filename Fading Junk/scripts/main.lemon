@@ -1,0 +1,303 @@
+global u8 fj.style
+global u8 fj.bspin_splitflash
+global s8 fj.fadein_timer
+
+constant u8 STYLE_VANILLA = 0
+constant u8 STYLE_SWAPPED = 1
+constant u8 STYLE_SPLIT = 2
+constant u8 STYLE_UNIFORM = 3
+
+global bool fj.mhz2_fade
+global u16 fade_state = 0
+global u16 fade_time = 0
+global bool fj.fade_white = false
+global bool fj.fade_done = false 
+
+define u8 global.xtrachar = u8[0xffffe654]
+
+////////////////////////////
+// General Fade Functions //
+////////////////////////////
+
+function void FadePaletteWhiteTints(bool toWhite)
+{
+	if (toWhite)
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		{
+			globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+			globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+			globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+		
+			globalComponentAddedColorR = min(globalComponentAddedColorR + 0x25, 0xff)
+			globalComponentAddedColorG = min(globalComponentAddedColorG + 0x25, 0xff)
+			globalComponentAddedColorB = min(globalComponentAddedColorB + 0x25, 0xff)
+		}
+
+		else
+		{
+			if (globalComponentTintColorR > 0)
+				globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
+			else if (globalComponentTintColorG > 0)
+				globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
+			else if (globalComponentTintColorB > 0)
+				globalComponentTintColorB = max(globalComponentTintColorB - 0x25, 0)
+		
+			if (globalComponentAddedColorR < 0xff)
+				globalComponentAddedColorR = min(globalComponentAddedColorR + 0x25, 0xff)
+			else if (globalComponentAddedColorG < 0xff)
+				globalComponentAddedColorG = min(globalComponentAddedColorG + 0x25, 0xff)
+			else if (globalComponentAddedColorB < 0xff)
+				globalComponentAddedColorB = min(globalComponentAddedColorB + 0x25, 0xff)
+		}
+	}
+	
+	else
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		{
+			globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
+			globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
+			globalComponentTintColorR = min(globalComponentTintColorR + 0x25, 0xff)
+			
+			globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, 0)
+			globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, 0)
+			globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, 0)	
+		}
+		
+		else
+		{
+			if (globalComponentTintColorB < 0xff)
+				globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
+			else if (globalComponentTintColorG < 0xff)
+				globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
+			else if (globalComponentTintColorR < 0xff)
+				globalComponentTintColorR = min(globalComponentTintColorR + 0x25, 0xff)
+
+			if (globalComponentAddedColorB > 0)
+				globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, 0)
+			else if (globalComponentAddedColorG > 0)
+				globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, 0)
+			else if (globalComponentAddedColorR > 0)
+				globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, 0)	
+		}
+	}
+}
+
+//# address-hook(0x0855c2) end(0x0855f6)
+function void fn0855c2()
+{
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.countdown_value = u16[A0 + 0x3a]
+		A1 = 0xffff0000 + u16[A0 + 0x30]
+		A2 = 0xffff0000 + objA0.value32
+		D0.u16 = u16[A0 + 0x3c]
+		D1 = 0x0e
+		D2 = -0x20
+		for (u8 i = 0; i <= D0.s16; ++i)
+		{
+			FadeInColorUniform()
+		}
+		
+		if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_SPLIT)
+		{
+			fj.fadein_timer += 2 
+			if (fj.fadein_timer > (objA0.value39 + 0x0f))
+				fj.fadein_timer = 0
+		}
+		else
+		{
+			++fj.fadein_timer 
+			if (fj.fadein_timer > 0x16)
+				fj.fadein_timer = 0
+		}
+
+		--objA0.value39
+		if (s8(objA0.value39) < 0)
+		{
+			u8[0xfffffabf] = 0
+			Object.TriggerUnloading()
+		}
+	}
+}
+
+
+//# address-hook(0x0855f8) end(0x08562a)
+//# alias(fn0855f8) deprecated
+function void FadeInColorUniform()
+{
+	u16 color = u16[A1]
+	u16 target = u16[A2]
+#if STANDALONE
+	color = makeNormalPackedColor(color)
+	target = makeNormalPackedColor(target)
+#endif
+
+	if ((color & 0x0eee) < (target & 0x0eee))
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		{
+			if !(Mods.isModActive("nabbup-the-works") && System.getGlobalVariableValueByName("TW_FADEIN_STYLE") == 1)
+			{
+				base.FadeInColorUniform()
+				return
+			}
+			
+			u8 workingFade = -fj.fadein_timer + 14
+			
+			u8 targR = (target & 0x000e)
+			u8 targG = (target & 0x00e0) >> 4
+			u8 targB = (target & 0x0e00) >> 8
+			
+			if (workingFade < targB)
+				color += 0x0200
+			if (workingFade < targG)
+				color += 0x0020
+			if (workingFade < targR)
+				color += 0x0002
+				
+			u16[A1] = color
+		}
+		
+		else
+		{
+			if (Mods.isModActive("nabbup-the-works") && System.getGlobalVariableValueByName("TW_FADEIN_STYLE") == 1)
+			{
+				u8 workingFade = -fj.fadein_timer + 21
+        
+				u8 targR = (target & 0x000e) >> 1
+				u8 targG = (target & 0x00e0) >> 5
+				u8 targB = (target & 0x0e00) >> 9
+				
+				if (workingFade > 0)
+				{
+					if (targR >= workingFade)
+					{
+						targR -= workingFade
+						workingFade = 0
+					}
+					else
+					{
+						workingFade -= targR
+						targR = 0
+					}
+					
+					if (targG >= workingFade)
+					{
+						targG -= workingFade
+						workingFade = 0
+					}
+					else
+					{
+						workingFade -= targG
+						targG = 0
+					}
+					
+					if (targB >= workingFade)
+					{
+						targB -= workingFade
+						workingFade = 0
+					}
+					else
+					{
+						workingFade -= targB
+						targB = 0
+					}
+				}
+				color = (targR << 1) | (targG << 5) | (targB << 9)
+			}
+			
+			else
+			{
+				if ((color & (D1 << 8)) < (target & (D1 << 8)))
+					color += (0x0002 << 8)
+				else if ((color & D2.u8) < (target & D2.u8))
+					color += 0x0020
+				else if ((color & D1.u8) < (target & D1.u8))
+					color += 0x0002
+			}
+		}
+	}
+	u16[A1] = color
+	A1 += 2
+	A2 += 2
+}
+
+///////////////////
+// Misc. Changes //
+///////////////////
+
+function bool Standalone.onWriteToSpriteTable(s16 px, s16 py, u16 renderQueue)
+{
+	string key
+	u8 flag = (objA0.sprite_attributes & sprite_attribute.PRIORITY) ? SPRITE_FLAG_PRIO : 0
+	
+	if (objA0.update_address == 0x06da24 && (objA0.state != 0 && objA0.state != 0xff) && fj.bspin_splitflash)
+	{
+		key = stringformat("bspin_base_%d", objA0.animation.sprite)
+		if (Game.getSetting(SETTING_GFX_ANTIFLICKER) == 2)
+		{
+			u8 value = (objA0.state + 0x0f) & 0x0f
+			u16 blendFactor = (value <= 12) ? (value * 0x14) : ((0x10 - value) * 0x3c)
+			
+			Renderer.drawSprite(key, px - 0x1f, py - 0x10, 0, flag, renderQueue + 1, 0, blendFactor)
+		}
+		
+		else if (objA0.state & 0x01) == 0
+			Renderer.drawSprite(key, px - 0x1f, py - 0x10, 0, flag, renderQueue + 1)
+			
+		return false
+	}
+	
+	return base.Standalone.onWriteToSpriteTable(px, py, renderQueue)
+}
+
+//# address-hook(0x06e128) end(0x06e144)
+function void fn06e128()
+{
+	if (fj.bspin_splitflash)
+		return
+	base.fn06e128()
+}
+
+//# post-update-hook
+function void PostFrameUpdate()
+{
+	u8 AmyMISC.Pause_enter = System.getGlobalVariableValueByName("AmyMISC.IsInOptions")
+	u8 AmyMISC.Pause_fadetimer = System.getGlobalVariableValueByName("AmyMISC.fade_timer")
+
+	if (fj.mhz2_fade && global.zone_act == 0x0701 && level.boss_encounter)
+	{
+		if (global.act != 0x01 || level.restart)
+		{
+			fade_state = 0
+			fj.fade_white = false
+			fj.fade_done = false
+		}
+			
+		if ((fj.fade_white && fj.fade_done) && fade_state == 0)
+		{
+			fade_state = 1
+			fade_time = 0
+		}
+		
+		if (fj.fade_white && !fj.fade_done)
+			copyMemory(0xfffffcc0, 0xa94bc, 0x40)
+		
+		if (fade_state == 1 && fade_time <= 0x78 && !(global.game.paused || (AmyMISC.Pause_enter || AmyMISC.Pause_fadetimer)))
+		{
+			fade_time += 4
+			for (u8 i = 0; i < 31; i++)
+			{
+				u16[0xfffffc00 + (0x21 + i)*2] = blendColorsPacked(u16[0xa949c + (0x11 + i)*2], u16[0xa943c + (0x11 + i)*2], min(256, fade_time * 2 + fade_time / 8 + 1))
+			}
+		}		
+	}
+	
+	base.PostFrameUpdate()
+}
+
+include SplitFades
+include UniformFades

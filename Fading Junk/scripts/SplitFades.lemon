@@ -1,0 +1,1168 @@
+/////////////////////////
+// Fades For Cutscenes //
+/////////////////////////
+
+// AIZ1 Knuckles Intro Bomb
+//# address-hook(0x063846) end(0x06389c)
+function void fn063846()
+{
+	base.fn063846()
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	{
+		objA0.update_address = 0x0638a2
+		objA0.flags2a |= 0x80
+		u8[0xfffffab8] |= 0x02
+
+		playSound(0x4e)
+		copyMemory(0xfffffc80, 0xfffffc00, 0x20)
+
+		if (allocDynamicObjectStd())
+		{
+			// Spawn object to manage fading to white, and if to fade back after
+			u16[A0 + 0x44] = A1.u16
+			objA1.update_address = 0x085e64
+			u16[A1 + 0x3a] = 2 // changed from 7
+			u8[A1 + 0x2c] = 0xff
+
+			// "spawnSimpleChildObjects(0x066650)" replaced by:
+			spawnSimpleChildObjects(0x06395c, 10)
+		}
+	}
+}
+
+// LBZ1 knuckles bombing flash (exculsive for Misc. Fixes & Tweaks)
+//# address-hook(0x06273e) end(0x06275a)
+function void fn06273e()
+{
+	if Mods.isModActive("mrgrassman14-misc-fixes-and-tweaks") && (System.getGlobalVariableValueByName("MFT_ExtraCutsceneSFX") >= 1 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	{
+		playSound(0x4e)
+		if (allocDynamicObjectStd())
+		{
+			u32[A1] = 0x085e64
+			u16[A1 + 0x3a] = 0x01 // changed from 0x03
+			u8[A1 + 0x2c] = 0xff
+		}
+	}
+	
+	base.fn06273e()
+}
+
+// LBZ1 Tower Bombing : S3K Early Ending
+//# address-hook(0x0637ec) end(0x063840)
+function void fn0637ec()
+{	
+	base.fn0637ec()
+	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4)
+	{
+		if (objA0.base_state == 0x02 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) && objA0.value3a != 0)
+		{
+			--objA0.countdown_value
+			if (objA0.countdown_value < 0)
+			{
+				if (allocDynamicObjectStd())
+				{
+					// Create the object that fades out level music and starts the Knuckles theme afterwards
+					objA1.update_address = 0x085b30
+					u8[A1 + 0x2c] = MUSIC_KNUCKLES
+				}
+				
+				playSound(0x4e)
+				addPatternLoadingCue(0x083d64)		// Boss explosion sprites
+				camera.screenshake.state.hi = 0xff
+				objA0.base_state = 0x04
+				objA0.flags2a |= 0x80 // unload spark spawner
+				objA0.render_flags = 0
+				loadPaletteLine1(0x0a929c)
+				
+				if (allocDynamicObjectStd())
+				{
+					// Spawn object to manage fading to white, and if to fade back after
+					u16[A0 + 0x44] = A1.u16
+					objA1.update_address = 0x085e64
+					u16[A1 + 0x3a] = 2 // changed from 7
+					u8[A1 + 0x2c] = 0xff
+
+					// "spawnSimpleChildObjects(0x066650)" replaced by:
+					spawnSimpleChildObjects(0x06395c, 10)
+				}
+				
+				A1 = 0xffffb000
+				playSound(0x35)
+				objA1.base_state = 0x04
+				objA1.flags2a |= char.flag.IN_AIR
+				objA1.flags2a &= ~(char.flag.ON_OBJECT | char.flag.PUSHING)
+				objA1.velocity.y = -0x300
+				objA1.velocity.x = -0x300
+				u8[A1 + 0x2a] &= ~char.flag.FACING_LEFT
+				u16[A1 + 0x1c] = 0
+				objA1.state = char.state.GOT_HURT
+				u8[A1 + 0x2f] = 0 // reset double jump state
+				
+				A1 = 0xffffb04a
+				if (tails.ai_routine != 0x02 && tails.ai_routine != 0x04 && objA1.base_state <= 0x02)
+				{
+					objA1.base_state = 0x04
+					objA1.flags2a |= char.flag.IN_AIR
+					objA1.flags2a &= ~(char.flag.ON_OBJECT | char.flag.PUSHING)
+					objA1.velocity.y = -0x300
+					objA1.velocity.x = -0x300
+					u8[A1 + 0x2a] &= ~char.flag.FACING_LEFT
+					u16[A1 + 0x1c] = 0
+					objA1.state = char.state.GOT_HURT
+					u8[A1 + 0x2f] = 0 // reset double jump state
+				}
+			}
+			DrawObject()
+		}
+	}
+}
+
+//# address-hook(0x072400) end(0x07244c)
+function void fn072400()
+{
+	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	{
+		objA0.countdown_value += 0x20
+		
+		// backup boss palette
+		copyMemory(0xfffffca0, 0xfffffc20, 0x20)
+		
+		for (u8 i = 0; i < 0x10; ++i)
+		{
+			u16[0xfffffc20 + (i * 2)] = 0x0200 // make boss palette dark blue
+		}
+		
+		// copy ring palette
+		copyMemory(0xfffffc20, 0x077412, 0x20)
+		
+		if (allocDynamicObjectStd())
+		{
+			// soz miniboss palette fade jumpscare
+			objA1.update_address = 0x0855b2
+			u16[A1 + 0x3a] = 0x02 // changed from 0x05
+			u16[A1 + 0x3c] = 0x1f
+			u16[A1 + 0x30] = 0xfc20
+			u16[A1 + 0x32] = 0xfca0
+		}
+	}
+
+	base.fn072400()
+}
+
+// MHZ2 boss intro flash
+//# address-hook(0x07654a) end(0x076602)
+function void fn07654a()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn07654a()
+		return
+	}
+
+	if (u8[A0 + 0x28] != 0)
+	{
+		--objA0.countdown_value
+		if (objA0.countdown_value < 0)
+		{
+			GetRandomNumber()
+			D0.u16 &= 0x0f
+			D0.u16 += 0x08
+			objA0.countdown_value = D0.u16
+			playSound(0x89)
+		}
+		Enemy.DrawDynamicObject()
+		return
+	}
+
+	objA0.update_address = 0x08565e
+	objA0.countdown_value = 0x3f
+	objA0.countdown_callback = addressof(Object.TriggerUnloading)
+	A1 = 0xffff0000 + u16[A0 + 0x46]
+	u8[A1 + 0x38] |= 0x04
+
+	copyMemory(0xfffffc80, 0xfffffc00, 0x20)
+	copyMemory(0xfffffca0, 0x0769d4, 0x20)
+	copyMemory(0xfffffcc0, 0x0a945c, 0x40)
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object to manage fading to white, and if to fade back after
+		objA1.update_address = 0x085e64
+		u8[A1 + 0x2c] = 0xff
+		u16[A1 + 0x3a] = 0x00 // changed from 0x03 
+	}
+
+	if (allocDynamicObjectStd())
+	{
+		// Create the object that fades out level music and starts the boss theme afterwards
+		objA1.update_address = 0x085b30
+		u8[A1 + 0x2c] = MUSIC_MAINBOSS
+	}
+
+	// "spawnSimpleChildObjects(0x083fee)" replaced by:
+	spawnSimpleChildObjects(0x083d84, 1)		// Boss explosion generator
+
+	u8[0xfffff7c1] = 0
+}
+
+// SOZ1 boss intro fade
+//# address-hook(0x076ac8) end(0x076b28)
+function void fn076ac8()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn076ac8()
+		return
+	}
+	
+	setupObjectAttributesFull(0x0773ac)
+
+	u16[A0 + 0x3c] = objA0.sprite_priority
+	objA0.hitbox_extends.y = 0x3b
+	objA0.countdown_callback = 0x076b30
+
+	playMusic(MUSIC_MINIBOSS_2)
+	level.default_music.u8 = MUSIC_MINIBOSS_2
+
+	objA0.countdown_value = 0x3f
+	objA0.countdown_callback = 0x076b30
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object that fades in the boss palette
+		objA1.update_address = 0x0855b2
+		u16[A1 + 0x3a] = 0x01 // changed from 0x03 
+		u16[A1 + 0x3c] = 0x0f
+		u16[A1 + 0x30] = 0xfc20
+		u16[A1 + 0x32] = 0xfca0
+	}
+}
+
+//# address-hook(0x0855b2) end(0x0855be)
+function void fn0855b2()
+{
+	base.fn0855b2() // fade in
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 21 // controls the number of fade frames. changed from 7
+}
+
+// LRZ2 boss intro flash
+//# address-hook(0x079416) end(0x079480)
+function void fn079416()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn079416()
+		return
+	}
+
+	objA0.update_address = 0x079486
+	level.palettefx.state = 0x80
+	objA0.countdown_value = 0x0f
+	playSound(SFX_SUPERTRANSFORM)
+
+	copyMemory(0xfffffc80, 0xfffffc00, 0x20)
+	copyMemory(0xfffffca0, 0x079726, 0x60)
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object to manage fading to white, and if to fade back after
+		objA1.update_address = 0x085e64
+		u16[A0 + 0x44] = A1.u16
+		u16[A1 + 0x3a] = 0x00 // changed from 0x03 
+	}
+
+	Kosinski.addToDMAQueue(0x17093c, 0x8480)	// Robotnik in pod, missiles and more
+
+	addPatternLoadingCue(0x083d64)		// Boss explosion sprites
+}
+
+// LRZ2 Boss (Eggman's Revenge)
+
+global u16 bossVar1
+global u16 bossVar2
+
+//version 1, replaces hot mobile
+//# address-hook(0x0797c6) end(0x0797ea)
+function void fn0797c6()
+{
+	if (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") == 1)
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		{
+			base.fn0797c6()
+			return
+		}
+
+		if ((u8[0xfffffa88] & 0x01) == 0)
+			return
+
+		level.boss_encounter = 1
+		objA0.update_address = 0x08488a
+		objA0.countdown_value = 120
+		objA0.countdown_callback = 0x0797ec
+		
+		bossVar1 = false
+		bossVar2 = false
+		
+		ring_counter += 10
+		playSound(SFX_RING)
+		
+		u8[0xfffff650] = 0x80
+		objA0.countdown_value = 0x0f
+		playSound(SFX_SUPERTRANSFORM)
+		copyMemory(0xfffffc80, 0xfffffc00, 0x20)
+		copyMemory(0xfffffca0, 0x079726, 0x60)
+
+		if (allocDynamicObjectStd())
+		{
+			objA1.update_address = 0x085e64
+			u16[A0 + 0x44] = A1.u16
+			u16[A1 + 0x3a] = 0x00 // changed from 0x03
+		}
+	}
+	
+	else base.fn0797c6()
+}
+
+//version 2, spawn after hot mobile is damaged
+//# address-hook(0x079988) end(0x0799da)
+function void fn079988()
+{
+	if (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") != 0)
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		{
+			base.fn079988()
+			return
+		}
+		
+		--objA0.countdown_value
+		if (objA0.countdown_value >= 0)
+		{
+			++objA0.position.y.u16
+			DrawObject()
+			return
+		}
+		
+		bossVar1 = false
+		bossVar2 = false
+		
+		ring_counter += 10
+		playSound(SFX_RING)
+		
+		u8[0xfffff650] = 0x80
+		objA0.countdown_value = 0x0f
+		playSound(SFX_SUPERTRANSFORM)
+		copyMemory(0xfffffc80, 0xfffffc00, 0x20)
+		copyMemory(0xfffffca0, 0x079726, 0x60)
+
+		if (allocDynamicObjectStd())
+		{
+			objA1.update_address = 0x085e64
+			u16[A0 + 0x44] = A1.u16
+			u16[A1 + 0x3a] = 0x00 // changed from 0x03
+		}
+		
+		objA0.update_address = 0x0799e0
+		objA0.flags38 |= 0x30
+		objA0.render_flags &= ~render_flag.VISIBLE
+	}
+	
+	else base.fn079988()
+}
+
+// SSZ knux mecha sonic MKII flash
+//# address-hook(0x07bc70) end(0x07bcae)
+function void fn07bc70()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn07bc70()
+		return
+	}
+
+	objA0.update_address = 0x07bcb0
+	objA0.flags38 |= 0x20
+	u16[A0 + 0x3a] = 0
+	objA0.value39 = 4
+
+	copyMemory(0xfffffc80, 0xfffffc00, 0x80)
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object to manage fading to white, and if to fade back after
+		u16[A0 + 0x44] = A1.u16
+		objA1.update_address = 0x085e64
+		u16[A1 + 0x3a] = 3 // changed from 7
+	}
+}
+
+//# address-hook(0x07d09c) end(0x07d0a2)
+function void fn07d09c()
+{
+	base.fn07d09c()
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 0x05 // changed from 0x02
+}
+
+//# address-hook(0x07d0a8) end(0x07d0de)
+function void fn07d0a8()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn07d0a8()
+		return
+	}
+
+	// Screen fade to white
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.countdown_value = 0x02 // changed from 0x05
+		fadePaletteToWhiteUniform()
+
+		--objA0.value39
+		if (s8[A0 + 0x39] < 0)
+		{
+			objA0.update_address = 0x07d0e0
+			objA0.value39 = 0x06 // changed from 0x02
+			objA0.countdown_value = 0x1d
+		}
+	}
+}
+
+//# address-hook(0x07d0e0) end(0x07d116)
+function void fn07d0e0()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+	{
+		base.fn07d0e0()
+		return
+	}
+	
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.countdown_value = 0x02
+	fadePaletteTowardsTargetUniform()
+
+	--objA0.value39
+	if (s8(objA0.value39) >= 0)
+		return
+
+	copyMemory(0xfffffc00, 0xfffffc80, 0x80)
+
+	Object.TriggerUnloading()
+}
+
+// DEZ giant eggman robo ending flash
+//# address-hook(0x080382) end(0x0803d4)
+function void fn080382()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn080382()
+		return
+	}
+
+	// Explosions movement
+	objA0.position.x.u16 += 2
+	D0.u16 = camera.position.x.u16 + 0x80
+	if (D0.u16 < objA0.position.x.u16)
+	{
+		objA0.update_address = 0x0803d6
+
+		if (allocDynamicObjectStd())
+		{
+			// Spawn object to manage fading to white, and if to fade back after
+			objA1.update_address = 0x085e64
+			u16[A0 + 0x44] = A1.u16
+			u16[A1 + 0x3a] = 0x01 // changed from 0x03 
+			return
+		}
+
+		zeroMemory(0xffffc280, 0x4a)
+		A2 = 0xffffc280
+
+		u32[A2] = 0x085e64		// Object to manage fading to white, and if to fade back after
+		u16[A2 + 0x3a] = 0x01 // changed from 0x03 
+		u16[A0 + 0x44] = A2.u16
+	}
+}
+
+// DDZ Boss 2 flash Transition
+//# address-hook(0x081958) end(0x0819fa)
+function void fn081958()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn081958()
+		return
+	}
+
+	--u16[A0 + 0x3a]
+	if (s16[A0 + 0x3a] < 0)
+	{
+		u16[A0 + 0x3a] = 0x1d // changed form 0x59
+		--objA0.value39
+		if (s8(objA0.value39) >= 0)
+		{
+			A1 = 0xfffffc40
+			D0 = 0x0f
+			D1 = 0x0e
+			D2 = 0xffffffe0
+			while (D0.s16 >= 0)
+			{
+				FadeOutColorUniform()
+				--D0.s16
+			}
+		}
+	}
+
+	playSoundRepeatedly(0x6f)
+	D2.u16 = 0x0160
+	D3.u16 = 0x0130
+	fn0830c0()
+	UpdateMovementStraightSimple()
+
+	D0.u16 = move_area.bottom.current + 0xd0
+	if (D0.u16 >= objA0.position.y.u16)
+		return
+
+	objA0.base_state = 0x0a
+	objA0.flags38 |= 0x30
+	objA0.countdown_value = 0x1f
+	playSound(0x4e)
+
+	if (allocDynamicObjectStd())
+	{
+		objA1.update_address = 0x083108
+	}
+
+	copyMemory(0xfffffc40, 0x0a999c, 0x20)
+	copyMemory(0xfffffc80, 0xfffffc00, 0x80)
+
+	Kosinski.addToDMAQueue(0x182be6, 0x9a00)			// Master Emerald sprite tiles
+}
+
+Fade after DDZ is completed
+//# address-hook(0x081c2c) end(0x081c6e)
+function void fn081c2c()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn081c2c()
+		return
+	}
+
+	if ((global.framecounter.low & 0x07) == 0)
+	{
+		playSound(0x4e)
+	}
+	objA0.velocity.y += 0x10
+	UpdateMovementStraightSimple()
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 0x04
+
+		if (allocDynamicObjectStd())
+		{
+			// Spawn object to manage fading to white, and if to fade back after
+			objA1.update_address = 0x085e64
+			u16[A0 + 0x44] = A1.u16
+			u16[A1 + 0x3a] = 3 // changed from 7
+		}
+	}
+}
+
+//# address-hook(0x081914) end(0x081956)
+function void fn081914()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn081914()
+		return
+	}
+
+	D2.u16 = 0x0160
+	D3.u16 = 0x0130
+	fn0830c0()
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.base_state = 0x08
+		u16[A0 + 0x3a] = 0x3b
+		objA0.value39 = 0x015 // changed from 0x03
+		objA0.velocity.x = -0x300
+		objA0.velocity.y = 0x100
+
+		if (allocDynamicObjectStd())
+		{
+			objA1.update_address = 0x083004
+			u16[A1 + 0x46] = A0.u16
+		}
+	}
+}
+
+//# address-hook(0x083108) end(0x083114)
+function void fn083108()
+{
+	base.fn083108() // fade in & out
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) 
+	{
+		u16[A0 + 0x3a] = 0x00 // changed from 0x03 
+		objA0.value39 = 0x0c // changed from 0x04
+	}
+}
+
+// Angel Island good ending flash
+//# address-hook(0x05fc1e) end(0x05fc24)
+function void fn05fc1e()
+{
+	base.fn05fc1e()
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 0x05 // changed from 0x02
+}
+
+// game logo and post credits scene
+//# address-hook(0x08554e) end(0x08555a)
+function void fn08554e()
+{
+	base.fn08554e() // fade in
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 21 // controls the number of fade frames. changed from 7
+}
+
+//# address-hook(0x05ff62) end(0x05ff68)
+function void fn05ff62()
+{
+	base.fn05ff62() // fade out
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 21 // controls the number of fade frames. changed from 7
+}
+
+//# address-hook(0x05fc2a) end(0x05fc60) // Angel Island Ending Glow
+function void fn05fc2a()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05fc2a()
+		return
+	}
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.countdown_value = 0x02 // changed from 0x05 
+		fadeColorsToWhiteUniform(0xfffffc42, 0x0f)
+		// Tints now processed here
+		
+		--objA0.value39
+		if (s8(objA0.value39) < 0)
+		{
+			objA0.update_address = 0x05fc62
+			objA0.value39 = 0x06 // changed from 0x02
+			objA0.countdown_value = 0x13
+		}
+	}
+}
+
+//# address-hook(0x05fc62) end(0x05fc88)
+function void fn05fc62()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05fc62()
+		return
+	}
+
+	--objA0.countdown_value
+	if (objA0.countdown_value < 0)
+	{
+		objA0.countdown_value = 0x02 // changed from 0x03
+		fadeColorsTowardsTargetUniform(0xfffffc42, 0xfffffcc2, 0x0f)
+		// Tints now processed here
+		
+		--objA0.value39
+		if (s8[A0 + 0x39] < 0)
+		{
+			Object.TriggerUnloading()
+		}
+	}
+}
+
+//# address-hook(0x05ff6e) end(0x05ffa0) // Game Logo Fades
+function void fn05ff6e()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05ff6e()
+		return
+	}
+
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.countdown_value = 0x01 // changed from 0x03
+	A1 = 0xffff0000 + u16[A0 + 0x30]
+	D0.u16 = u16[A0 + 0x3a]
+	fadeColorsToWhiteUniform(A1, D0.u16 + 1)	// Fade logo palette to white
+	
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES && u16[A0 + 0x30] == 0xfc02)
+	{
+		fadeColorsToWhiteUniform(0x802000, 0xc0)
+	}
+#endif
+
+	--objA0.value39
+	if (s8[A0 + 0x39] < 0)
+	{
+		objA0.update_address = 0x05ffa6
+		objA0.value39 = 21 // changed from 7
+		objA0.countdown_value = 0x03
+		fn05ffa6()
+	}
+}
+
+//# address-hook(0x05ffa6) end(0x05ffce)
+function void fn05ffa6()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05ffa6()
+		return
+	}
+
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.countdown_value = 0x01 // changed from 0x03
+	A1 = 0xffff0000 + u16[A0 + 0x30]
+	A2 = 0xffff0000 + objA0.value32
+	D0.u16 = u16[A0 + 0x3a]
+	fadeColorsTowardsTargetUniform(A1, A2, D0.u16 + 1)	// Fade logo palette back to it's original colors
+	
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES && u16[A0 + 0x30] == 0xfc02)
+	{
+		fadeColorsTowardsTargetUniform(0x802000, 0x802180, 0xc0)	
+	}
+#endif
+	--objA0.value39
+	if (s8[A0 + 0x39] < 0)
+	{
+		Object.TriggerUnloading()
+	}
+}
+
+// post-credits fade out
+//# address-hook(0x08555e) end(0x08558e)
+function void fn08555e()
+{
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.countdown_value = !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) ? u16[A0 + 0x3a] : 0x02
+	A1 = 0xffff0000 + u16[A0 + 0x30]
+	D0.u16 = u16[A0 + 0x3c]
+	D1 = 0x0e
+	D2 = -0x20
+	for (u8 i = 0; i <= D0.s16; ++i)
+	{
+		FadeOutColorUniform()
+	}
+
+#if STANDALONE
+	A1 = 0x802000
+	D0.u16 = 0xbf
+	D1 = 0x0e
+	D2 = -0x20
+	
+	for (u8 i = 0; i <= D0.s16; ++i)
+	{
+		FadeOutColorUniform()
+	}
+	
+	// For Component Sprites.
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+	{
+		globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, -0xff)
+		globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, -0xff)
+		globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, -0xff)
+	}
+	else
+	{
+		if (globalComponentAddedColorR > -0xff)
+			globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, -0xff)
+		else if (globalComponentAddedColorG > -0xff)
+			globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, -0xff)
+		else if (globalComponentAddedColorB > -0xff)
+			globalComponentAddedColorB = max(globalComponentAddedColorB - 0x25, -0xff)
+	}
+	
+#endif
+
+	--objA0.value39
+	if (s8(objA0.value39) < 0)
+	{
+		u8[0xfffffabf] = 0
+		Object.TriggerUnloading()
+	}
+	
+#if EXTRA_CHARACTERS_UNLIMITED
+	if ((global.framecounter % 0x02) == 0x00 && global.xtrachar)
+	{
+		if (objA0.update_address != 0x01abb6)
+			u8[0xffffb128 + 0x26] = 1
+	}
+#endif
+}
+
+// Master Emerald (after fade out in Knuckles' bad ending)
+//# address-hook(0x05f8c6) end(0x05f938)
+function void fn05f8c6()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05f8c6()
+		return
+	}
+
+	setupObjectAttributesFull(0x060182)
+	objA0.render_flags &= ~render_flag.WORLD
+	objA0.update_address = 0x05f946
+
+	A1 = 0x05f93e + objA0.subtype2c
+	objA0.position.x.u16 = u16[A1] + getScreenExtend()
+	objA0.position.y.u16 = u16[A1+2]
+
+	copyMemory(0xfffffc80, 0x060b1a, 0x20)
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object that fades in the logo palette
+		u16[A0 + 0x44] = A1.u16
+		objA1.update_address = 0x0855b2
+		D0 = 0x02 // changed from 0x05
+		u16[A1 + 0x3a] = D0.u16
+		u16[A1 + 0x2e] = D0.u16
+		u16[A1 + 0x3c] = 0x0f
+		u16[A1 + 0x30] = 0xfc00
+		u16[A1 + 0x32] = 0xfc80
+	}
+
+	Kosinski.addToDMAQueue(0x17fcba, 0xa5c0)	// Master Emerald sprite
+}
+
+// Eggman / Eggrobo
+//# address-hook(0x05fda4) end(0x05fdd2)
+function void fn05fda4()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn05fda4()
+		return
+	}
+
+	if (allocDynamicObjectStd())
+	{
+		// Spawn object that fades in the logo palette
+		u16[A0 + 0x44] = A1.u16
+		objA1.update_address = 0x0855b2
+		D0 = 2 // changed from 5
+		u16[A1 + 0x3a] = D0.u16
+		u16[A1 + 0x2e] = D0.u16
+		u16[A1 + 0x3c] = 0x0f
+		u16[A1 + 0x30] = 0xfc20
+		u16[A1 + 0x32] = 0xfca0
+	}
+}
+
+
+////////////////////////////
+// General Fade Functions //
+////////////////////////////
+
+//# address-hook(0x085e64) end(0x085e70)
+function void fn085e64()
+{
+	base.fn085e64() // fade in
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = 21 // controls the number of fade frames. changed from 7
+}
+
+//# address-hook(0x085ee6) end(0x085ef2)
+function void fn085ee6()
+{
+	base.fn085ee6() // fade out
+	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+		objA0.value39 = (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") && global.zone_act == 0x1600 && level.boss_encounter) ? 22 : 21 // controls the number of fade frames. changed from 7
+}
+
+//# address-hook(0x085ef8) end(0x085f24)
+function void fn085ef8()
+{	
+	if (objA0.value39 <= 0)
+		fj.fade_done = true
+
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.fn085ef8()
+		return
+	}
+
+	--objA0.countdown_value
+	if (objA0.countdown_value >= 0)
+		return
+
+	objA0.countdown_value = clamp(u16[A0 + 0x3a] - 2, 0, u16[A0 + 0x3a]) // frame delay between fading. changed from 0x03
+	fadePaletteTowardsTargetUniform()
+
+	--objA0.value39
+	if (s8(objA0.value39) >= 0)
+		return
+
+	u8[0xfffffabf] = 0
+	Object.TriggerUnloading()
+}
+
+//# address-hook(0x085e74) end(0x085eae)
+function void fn085e74()
+{
+	base.fn085e74()
+	if (objA0.value39 <= 0)
+		fj.fade_white = true
+}
+
+function void fadePaletteToWhiteUniform()
+{
+	fadeColorsToWhiteUniform(0xfffffc00, 0x40)
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+		fadeColorsToWhiteUniform(0x802000, 0xc0)
+
+	FadePaletteWhiteTints(true)
+#endif
+}
+
+//# address-hook(0x085eb4) end(0x085ee4)
+function void FadeColorToWhiteUniform()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.FadeColorToWhiteUniform()
+		return
+	}
+
+	// Fade to white
+	u16 color = u16[A1]
+#if STANDALONE
+	color = makeNormalPackedColor(color)
+#endif
+	if ((color & 0x0eee) < 0x0eee)
+	{
+		if ((color & 0x000e) < 0x000e)
+			color += 0x0002
+		else if ((color & 0x00e0) < 0x00e0)
+			color += 0x0020
+		else if ((color & 0x0e00) < 0x0e00)
+			color += 0x0200
+
+		u16[A1] = color
+	}
+	A1 += 2
+}
+
+function void fadePaletteTowardsTargetUniform()
+{
+	fadeColorsTowardsTargetUniform(0xfffffc00, 0xfffffc80, 0x40)
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES)
+		fadeColorsTowardsTargetUniform(0x802000, 0x802180, 0xc0)
+
+	FadePaletteWhiteTints(false)
+#endif
+}
+
+//# address-hook(0x085f2a) end(0x085f66)
+function void FadeColorTowardsTargetUniform()
+{
+	u16 color = u16[A1]
+	u16 target = u16[A2]
+#if STANDALONE
+	color  = makeNormalPackedColor(color)
+	target = makeNormalPackedColor(target)
+#endif
+	
+	if ((color & 0x0eee) > (target & 0x0eee))
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+		{
+			base.FadeColorTowardsTargetUniform()
+			return
+		}
+		
+		if ((color & 0x0e00) > (target & 0x0e00))
+			color -= 0x0200
+		else if ((color & 0x00e0) > (target & 0x00e0))
+			color -= 0x0020
+		else if ((color & 0x000e) > (target & 0x000e))
+			color -= 0x0002
+
+		u16[A1] = color
+	}
+	
+	A1 += 2
+	A2 += 2
+}
+
+//# address-hook(0x085590) end(0x0855b0)
+//# alias(fn085590) deprecated
+function void FadeOutColorUniform()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.FadeOutColorUniform()
+		return
+	}
+
+	// Fade to black
+	u16 color = u16[A1]
+#if STANDALONE
+	color = makeNormalPackedColor(color)
+#endif
+	if (color != 0)
+	{
+		if (color & D1.u8)
+			color -= 0x0002
+		else if (color & D2.u8)
+			color -= 0x0020
+		else if (color & (D1 << 8))
+			color -= (0x0002 << 8)
+
+		u16[A1] = color
+	}
+	A1 += 2
+	
+#if MISC_ACTIVE
+	if global.zone_act != 0x0d01 // MISC Compat.
+		return
+
+	super.palettefx.state = 0
+	super.palettefx.timer = 0x80
+#endif
+}
+
+//# address-hook(0x003ca4) end(0x003cee)
+function void FadeInFromWhite()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+	{
+		base.FadeInFromWhite()
+		return
+	}
+
+	// Fading from a white screen to the target palette (now with a removed fadein countdown)
+
+	// Go through primary (k==0), and possibly secondary (k==1) palette
+	u8 numPalettes = (level.water_present != 0) ? 2 : 1
+	for (u8 k = 0; k < numPalettes; ++k)
+	{
+		A0 = ((k == 0) ? 0xfffffc00 : 0xfffff080) + palette_fade.offset
+		A1 = ((k == 0) ? 0xfffffc80 : 0xfffff000) + palette_fade.offset
+		for (u8 i = 0; i <= palette_fade.count; ++i)
+		{
+			FadeColorTowardsTarget()
+		}
+	}
+
+#if STANDALONE
+	if (EXTENDED_CHARACTER_PALETTES && palette_fade.offset == 0)
+	{
+		for (u8 k = 0; k < numPalettes; ++k)
+		{
+			A0 = ((k == 0) ? 0x802000 : 0x802300)
+			A1 = ((k == 0) ? 0x802180 : 0x802480)
+			for (u16 i = 0; i < 0xc0; ++i)
+			{
+				FadeColorTowardsTarget()
+			}
+		}
+	}
+
+	FadePaletteWhiteTints(false)
+#endif
+}
+
+//# address-hook(0x003cf0) end(0x003d2e)
+function void FadeColorTowardsTarget()
+{
+	u16 color = u16[A0]
+	u16 target = u16[A1]
+#if STANDALONE
+	color  = makeNormalPackedColor(color)
+	target = makeNormalPackedColor(target)
+#endif
+
+	if (color != target)
+	{
+		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+		{
+			base.FadeColorTowardsTarget()
+			return
+		}
+		
+		if ((color & 0x0e00) > (target & 0x0e00))
+			color -= 0x0200
+		else if ((color & 0x00e0) > (target & 0x00e0))
+			color -= 0x0020
+		else if ((color & 0x000e) > (target & 0x000e))
+			color -= 0x0002
+
+		u16[A0] = color
+	}
+	
+	A0 += 2
+	A1 += 2
+}
+
+///////////////////
+// Misc. Changes //
+///////////////////
+
+//# address-hook(0x0021bc) end(0x0021bc) // SSZ palette effect TCA fix
+function void LevelPaletteUpdate.Empty()
+{
+	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	{
+		base.LevelPaletteUpdate.Empty()
+		return
+	}
+
+	if Mods.isModActive("Time Consistent Adventure") && (global.zone_act == 0x0a01 && System.getGlobalVariableValueByName("tca.ssz_star_line") && !System.getGlobalVariableValueByName("tca.fade_white"))
+	{
+		if (System.getGlobalVariableValueByName("tca.bg_twinkle"))
+		{
+			u16 offset = 3 * 0x40 + System.getGlobalVariableValueByName("tca.ssz_star_line") * 0x20
+			u16[0x802182 + offset + 5*2] = u16[0x0a97de + 10]
+			// Added so the fade to target looks correct.
+		}
+	}
+	
+	base.LevelPaletteUpdate.Empty()
+}
