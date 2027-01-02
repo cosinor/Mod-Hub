@@ -9,7 +9,7 @@ function void fn072cc6()
 	base.fn072cc6()
 	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4)
 	{
-		if (objA0.base_state == 0x06) && (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM) && (camera.position.y.u16 < 0x05c0)
+		if (objA0.base_state == 0x06) && (fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM) && (camera.position.y.u16 < 0x05c0)
 		{
 			++u16[A0 + 0x48] // timer for camera movement and fade
 			level.palettefx.timer_1 = 0x7f // "freeze" palette cycling
@@ -59,7 +59,7 @@ Sonic/Tails Ending Fade In from Black
 function void fn05ad16()
 {
 	base.fn05ad16()
-	if (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if (fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 		u16[0xffffeeda] = 0x0d
 }
 
@@ -67,14 +67,14 @@ function void fn05ad16()
 function void fn05ae90()
 {
 	base.fn05ae90()
-	if (fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if (fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 		u16[0xffffeeda] = 0x0d
 }
 
 //# address-hook(0x056304) end(0x05641a)
 function void fn056304()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.fn056304()
 		return
@@ -99,7 +99,7 @@ function void fn056304()
 //# address-hook(0x056324)
 function void fn056324()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.fn056324()
 		return
@@ -147,7 +147,7 @@ function void fn056324()
 function void FadeInPalette()
 {
 	// Fading from a black screen to the target palette
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadeInPalette()
 		return
@@ -198,7 +198,7 @@ function void FadeInPalette()
 //# address-hook(0x003b14) end(0x003b52)
 function void AmyMISC.FadeInPalette() // Amy Galore Plus pause menu fade in
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.AmyMISC.FadeInPalette()
 		return
@@ -262,7 +262,7 @@ function void FadeInColor()
 	u16 color = u16[A0]
 	u16 target = u16[A1]
 	
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadeInColor()
 		return
@@ -371,7 +371,7 @@ function u16 TW.fakeOriginalTint_DataSel(u16 target)
 	// FadeInColor but special
 	u16 color = 0
 	
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 		return base.TW.fakeOriginalTint_DataSel(target)
 	
 	s8 timer = (global.framecounter.low - 0x03) / 2
@@ -417,7 +417,7 @@ function u16 TW.fakeNewTint_DataSel(u16 target)
 	// FadeInColor but specialer
 	u16 color = 0
 	
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 		return base.TW.fakeNewTint_DataSel(target)
 
 	s8 timer = (D4.u16 - 1)	
@@ -479,7 +479,7 @@ function u16 TW.fakeNewTint_DataSel(u16 target)
 function void FadeOutPalette()
 {
 	fj.fadein_timer = 0
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadeOutPalette()
 		return
@@ -527,7 +527,7 @@ function void FadeOutPalette()
 //# address-hook(0x003c32) end(0x003c60)
 function void FadeOutColor()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadeOutColor()
 		return
@@ -554,7 +554,7 @@ function void FadeOutColor()
 //# address-hook(0x003d50) end(0x003d7c)
 function void FadePaletteToWhite()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadePaletteToWhite()
 		return
@@ -603,7 +603,7 @@ function void FadePaletteToWhite()
 //# address-hook(0x003d7e) end(0x003dbc)
 function void FadeColorToWhite()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.FadeColorToWhite()
 		return
@@ -634,7 +634,7 @@ function void FadeColorToWhite()
 //# address-hook(0x005fb2) end(0x0067b4)
 function void GameMode.MainGame()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.GameMode.MainGame()
 		return
@@ -886,7 +886,7 @@ function void GameMode.MainGame()
 //# address-hook(0x003af0) end(0x003b12)
 function void Menu.FadeInAfterInit()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.Menu.FadeInAfterInit()
 		return
@@ -935,7 +935,7 @@ function void Menu.FadeInAfterInit()
 #if STANDALONE
 function void Menu.fadeInImmediatelyAfterInit()
 {
-	if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_UNIFORM)
+	if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_UNIFORM)
 	{
 		base.Menu.fadeInImmediatelyAfterInit()
 		return

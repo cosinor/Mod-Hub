@@ -2,10 +2,10 @@ global u8 fj.style
 global u8 fj.bspin_splitflash
 global s8 fj.fadein_timer
 
-constant u8 STYLE_VANILLA = 0
-constant u8 STYLE_SWAPPED = 1
-constant u8 STYLE_SPLIT = 2
-constant u8 STYLE_UNIFORM = 3
+constant u8 STYLE.VANILLA = 0
+constant u8 STYLE.SWAPPED = 1
+constant u8 STYLE.ALL_TINTED = 2
+constant u8 STYLE.ALL_UNIFORM = 3
 
 global bool fj.mhz2_fade
 global u16 fade_state = 0
@@ -23,7 +23,7 @@ function void FadePaletteWhiteTints(bool toWhite)
 {
 	if (toWhite)
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 		{
 			globalComponentTintColorR = max(globalComponentTintColorR - 0x25, 0)
 			globalComponentTintColorG = max(globalComponentTintColorG - 0x25, 0)
@@ -54,7 +54,7 @@ function void FadePaletteWhiteTints(bool toWhite)
 	
 	else
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 		{
 			globalComponentTintColorB = min(globalComponentTintColorB + 0x25, 0xff)
 			globalComponentTintColorG = min(globalComponentTintColorG + 0x25, 0xff)
@@ -101,7 +101,7 @@ function void fn0855c2()
 			FadeInColorUniform()
 		}
 		
-		if !(fj.style == STYLE_SWAPPED || fj.style == STYLE_SPLIT)
+		if !(fj.style == STYLE.SWAPPED || fj.style == STYLE.ALL_TINTED)
 		{
 			fj.fadein_timer += 2 
 			if (fj.fadein_timer > (objA0.value39 + 0x0f))
@@ -137,7 +137,7 @@ function void FadeInColorUniform()
 
 	if ((color & 0x0eee) < (target & 0x0eee))
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 		{
 			if !(Mods.isModActive("nabbup-the-works") && System.getGlobalVariableValueByName("TW_FADEIN_STYLE") == 1)
 			{

@@ -5,7 +5,7 @@
 		"UniqueID": "fading-junk",
 		"Author": "co$in0r",
 		"Description": "Allows you to swap between seperate-channel or uniform-channel color fading.",
-		"ModVersion": "1.0",
+		"ModVersion": "1.1",
 	},
 
 	"Settings":
@@ -21,7 +21,7 @@
 				{
 					"0": "Vaniila",
 					"1": "Swapped",
-					"2": "All Split",
+					"2": "All Tinted",
 					"3": "All Uniform"
 				}
 			},

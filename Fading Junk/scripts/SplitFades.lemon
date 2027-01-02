@@ -6,10 +6,14 @@
 //# address-hook(0x063846) end(0x06389c)
 function void fn063846()
 {
-	base.fn063846()
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
+	{
+		base.fn063846()
+		return
+	}
 
 	--objA0.countdown_value
-	if (objA0.countdown_value < 0 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	if (objA0.countdown_value < 0)
 	{
 		objA0.update_address = 0x0638a2
 		objA0.flags2a |= 0x80
@@ -30,13 +34,15 @@ function void fn063846()
 			spawnSimpleChildObjects(0x06395c, 10)
 		}
 	}
+
+	DrawObject()
 }
 
 // LBZ1 knuckles bombing flash (exculsive for Misc. Fixes & Tweaks)
 //# address-hook(0x06273e) end(0x06275a)
 function void fn06273e()
 {
-	if Mods.isModActive("mrgrassman14-misc-fixes-and-tweaks") && (System.getGlobalVariableValueByName("MFT_ExtraCutsceneSFX") >= 1 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	if Mods.isModActive("mrgrassman14-misc-fixes-and-tweaks") && (System.getGlobalVariableValueByName("MFT_ExtraCutsceneSFX") >= 1 && (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED))
 	{
 		playSound(0x4e)
 		if (allocDynamicObjectStd())
@@ -57,7 +63,7 @@ function void fn0637ec()
 	base.fn0637ec()
 	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4)
 	{
-		if (objA0.base_state == 0x02 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) && objA0.value3a != 0)
+		if (objA0.base_state == 0x02 && (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED) && objA0.value3a != 0)
 		{
 			--objA0.countdown_value
 			if (objA0.countdown_value < 0)
@@ -123,7 +129,7 @@ function void fn0637ec()
 //# address-hook(0x072400) end(0x07244c)
 function void fn072400()
 {
-	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4 && (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT))
+	if (Mods.isModActive("amberchromatic-s3k-early-ending") && System.getGlobalVariableValueByName("earlyend.state") == 4 && (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED))
 	{
 		objA0.countdown_value += 0x20
 		
@@ -156,7 +162,7 @@ function void fn072400()
 //# address-hook(0x07654a) end(0x076602)
 function void fn07654a()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn07654a()
 		return
@@ -212,7 +218,7 @@ function void fn07654a()
 //# address-hook(0x076ac8) end(0x076b28)
 function void fn076ac8()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn076ac8()
 		return
@@ -245,7 +251,7 @@ function void fn076ac8()
 function void fn0855b2()
 {
 	base.fn0855b2() // fade in
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 21 // controls the number of fade frames. changed from 7
 }
 
@@ -253,7 +259,7 @@ function void fn0855b2()
 //# address-hook(0x079416) end(0x079480)
 function void fn079416()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn079416()
 		return
@@ -282,16 +288,13 @@ function void fn079416()
 
 // LRZ2 Boss (Eggman's Revenge)
 
-global u16 bossVar1
-global u16 bossVar2
-
 //version 1, replaces hot mobile
 //# address-hook(0x0797c6) end(0x0797ea)
 function void fn0797c6()
 {
 	if (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") == 1)
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 		{
 			base.fn0797c6()
 			return
@@ -305,8 +308,8 @@ function void fn0797c6()
 		objA0.countdown_value = 120
 		objA0.countdown_callback = 0x0797ec
 		
-		bossVar1 = false
-		bossVar2 = false
+		System.setGlobalVariableValueByName("bossVar1", 0)
+		System.setGlobalVariableValueByName("bossVar2", 0)
 		
 		ring_counter += 10
 		playSound(SFX_RING)
@@ -334,7 +337,7 @@ function void fn079988()
 {
 	if (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") != 0)
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 		{
 			base.fn079988()
 			return
@@ -348,8 +351,8 @@ function void fn079988()
 			return
 		}
 		
-		bossVar1 = false
-		bossVar2 = false
+		System.setGlobalVariableValueByName("bossVar1", 0)
+		System.setGlobalVariableValueByName("bossVar2", 0)
 		
 		ring_counter += 10
 		playSound(SFX_RING)
@@ -379,7 +382,7 @@ function void fn079988()
 //# address-hook(0x07bc70) end(0x07bcae)
 function void fn07bc70()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn07bc70()
 		return
@@ -405,14 +408,14 @@ function void fn07bc70()
 function void fn07d09c()
 {
 	base.fn07d09c()
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 0x05 // changed from 0x02
 }
 
 //# address-hook(0x07d0a8) end(0x07d0de)
 function void fn07d0a8()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn07d0a8()
 		return
@@ -439,7 +442,7 @@ function void fn07d0a8()
 //# address-hook(0x07d0e0) end(0x07d116)
 function void fn07d0e0()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 	{
 		base.fn07d0e0()
 		return
@@ -465,7 +468,7 @@ function void fn07d0e0()
 //# address-hook(0x080382) end(0x0803d4)
 function void fn080382()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn080382()
 		return
@@ -500,7 +503,7 @@ function void fn080382()
 //# address-hook(0x081958) end(0x0819fa)
 function void fn081958()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn081958()
 		return
@@ -555,7 +558,7 @@ Fade after DDZ is completed
 //# address-hook(0x081c2c) end(0x081c6e)
 function void fn081c2c()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn081c2c()
 		return
@@ -586,7 +589,7 @@ function void fn081c2c()
 //# address-hook(0x081914) end(0x081956)
 function void fn081914()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn081914()
 		return
@@ -617,7 +620,7 @@ function void fn081914()
 function void fn083108()
 {
 	base.fn083108() // fade in & out
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) 
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED) 
 	{
 		u16[A0 + 0x3a] = 0x00 // changed from 0x03 
 		objA0.value39 = 0x0c // changed from 0x04
@@ -629,7 +632,7 @@ function void fn083108()
 function void fn05fc1e()
 {
 	base.fn05fc1e()
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 0x05 // changed from 0x02
 }
 
@@ -638,7 +641,7 @@ function void fn05fc1e()
 function void fn08554e()
 {
 	base.fn08554e() // fade in
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 21 // controls the number of fade frames. changed from 7
 }
 
@@ -646,14 +649,14 @@ function void fn08554e()
 function void fn05ff62()
 {
 	base.fn05ff62() // fade out
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 21 // controls the number of fade frames. changed from 7
 }
 
 //# address-hook(0x05fc2a) end(0x05fc60) // Angel Island Ending Glow
 function void fn05fc2a()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05fc2a()
 		return
@@ -679,7 +682,7 @@ function void fn05fc2a()
 //# address-hook(0x05fc62) end(0x05fc88)
 function void fn05fc62()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05fc62()
 		return
@@ -703,7 +706,7 @@ function void fn05fc62()
 //# address-hook(0x05ff6e) end(0x05ffa0) // Game Logo Fades
 function void fn05ff6e()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05ff6e()
 		return
@@ -738,7 +741,7 @@ function void fn05ff6e()
 //# address-hook(0x05ffa6) end(0x05ffce)
 function void fn05ffa6()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05ffa6()
 		return
@@ -775,7 +778,7 @@ function void fn08555e()
 	if (objA0.countdown_value >= 0)
 		return
 
-	objA0.countdown_value = !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT) ? u16[A0 + 0x3a] : 0x02
+	objA0.countdown_value = !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED) ? u16[A0 + 0x3a] : 0x02
 	A1 = 0xffff0000 + u16[A0 + 0x30]
 	D0.u16 = u16[A0 + 0x3c]
 	D1 = 0x0e
@@ -797,7 +800,7 @@ function void fn08555e()
 	}
 	
 	// For Component Sprites.
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)
 	{
 		globalComponentAddedColorR = max(globalComponentAddedColorR - 0x25, -0xff)
 		globalComponentAddedColorG = max(globalComponentAddedColorG - 0x25, -0xff)
@@ -835,7 +838,7 @@ function void fn08555e()
 //# address-hook(0x05f8c6) end(0x05f938)
 function void fn05f8c6()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05f8c6()
 		return
@@ -871,7 +874,7 @@ function void fn05f8c6()
 //# address-hook(0x05fda4) end(0x05fdd2)
 function void fn05fda4()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn05fda4()
 		return
@@ -900,7 +903,7 @@ function void fn05fda4()
 function void fn085e64()
 {
 	base.fn085e64() // fade in
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = 21 // controls the number of fade frames. changed from 7
 }
 
@@ -908,7 +911,7 @@ function void fn085e64()
 function void fn085ee6()
 {
 	base.fn085ee6() // fade out
-	if (fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if (fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 		objA0.value39 = (Mods.isModActive("Eggman's Revenge") && System.getGlobalVariableValueByName("hbosses.hottermobile") && global.zone_act == 0x1600 && level.boss_encounter) ? 22 : 21 // controls the number of fade frames. changed from 7
 }
 
@@ -918,7 +921,7 @@ function void fn085ef8()
 	if (objA0.value39 <= 0)
 		fj.fade_done = true
 
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.fn085ef8()
 		return
@@ -962,7 +965,7 @@ function void fadePaletteToWhiteUniform()
 //# address-hook(0x085eb4) end(0x085ee4)
 function void FadeColorToWhiteUniform()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.FadeColorToWhiteUniform()
 		return
@@ -1011,7 +1014,7 @@ function void FadeColorTowardsTargetUniform()
 	
 	if ((color & 0x0eee) > (target & 0x0eee))
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)   
 		{
 			base.FadeColorTowardsTargetUniform()
 			return
@@ -1035,7 +1038,7 @@ function void FadeColorTowardsTargetUniform()
 //# alias(fn085590) deprecated
 function void FadeOutColorUniform()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.FadeOutColorUniform()
 		return
@@ -1071,7 +1074,7 @@ function void FadeOutColorUniform()
 //# address-hook(0x003ca4) end(0x003cee)
 function void FadeInFromWhite()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)   
 	{
 		base.FadeInFromWhite()
 		return
@@ -1121,7 +1124,7 @@ function void FadeColorTowardsTarget()
 
 	if (color != target)
 	{
-		if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)   
+		if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)   
 		{
 			base.FadeColorTowardsTarget()
 			return
@@ -1148,7 +1151,7 @@ function void FadeColorTowardsTarget()
 //# address-hook(0x0021bc) end(0x0021bc) // SSZ palette effect TCA fix
 function void LevelPaletteUpdate.Empty()
 {
-	if !(fj.style > STYLE_VANILLA && fj.style <= STYLE_SPLIT)  
+	if !(fj.style > STYLE.VANILLA && fj.style <= STYLE.ALL_TINTED)  
 	{
 		base.LevelPaletteUpdate.Empty()
 		return
